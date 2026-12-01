@@ -1,3 +1,4 @@
+import { isArchivedEvent } from "@/lib/crawl-policy";
 import { getEventById } from "@/lib/events";
 import { OG_IMAGE_SIZE, OG_IMAGE_CONTENT_TYPE, renderOgImage } from "@/lib/og-image-shared";
 
@@ -10,7 +11,9 @@ export default async function Image({ params }: { params: Promise<{ id: string }
   const { id } = await params;
   const event = await getEventById(id);
 
-  if (!event) {
+  // Past shows don't get a fresh raster (lib/crawl-policy.ts) — Satori + resvg is the most
+  // CPU-expensive thing this app renders, and crawlers fetch it for every old id.
+  if (!event || isArchivedEvent(event.eventDate)) {
     return new Response("Not found", { status: 404 });
   }
 

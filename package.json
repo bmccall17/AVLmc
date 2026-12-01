@@ -35,6 +35,7 @@
     "test:blob-guard": "node --import tsx --test tests/blob-ingest-guard.test.ts",
     "test:read-path": "node --import tsx --test tests/read-path-fallback.test.ts",
     "test:events-cache": "node --import tsx --test tests/events-cache.test.ts",
+    "test:crawl-policy": "node --import tsx --test tests/crawl-policy.test.ts",
     "test:write-rate-limits": "node --import tsx --test tests/write-rate-limits.test.ts",
     "test:signin-event": "TSX_TSCONFIG_PATH=tests/tsconfig.signin-event.json node --import tsx --test tests/signin-event.test.ts",
     "test:spotify-gate": "node --import tsx --test tests/spotify-gate.test.ts",

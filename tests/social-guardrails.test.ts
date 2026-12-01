@@ -185,7 +185,6 @@ test("LEAK AUDIT: anonymous community + OG surfaces reference no social/circle/f
     "app/api/community/reactions/route.ts",
     "app/api/community/ticket-intents/route.ts",
     "app/event/[id]/opengraph-image.tsx",
-    "app/event/[id]/twitter-image.tsx",
   ];
   const forbidden = [
     "seeded_by_user_id",

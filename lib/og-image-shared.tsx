@@ -11,23 +11,29 @@ type OgEventData = Pick<
   "eventTitle" | "artistName" | "venueName" | "eventDate" | "eventTime" | "imageUrl" | "tags" | "source"
 >;
 
-export async function renderOgImage(event: OgEventData) {
-  // Load a single font weight — Satori will synthesize other weights from it.
-  // Wrapped in try/catch with AbortSignal timeout so a slow/failed Google Fonts
-  // response doesn't crash the entire serverless function.
-  let fontData: ArrayBuffer | null = null;
-  try {
-    const res = await fetch(
+// Load a single font weight once per warm instance (Fluid reuses instances) — Satori synthesizes
+// the other weights. A failed fetch isn't cached, so the next render retries; on failure we
+// render without the custom font rather than crash the function.
+let ogFontPromise: Promise<ArrayBuffer | null> | null = null;
+
+function loadOgFont(): Promise<ArrayBuffer | null> {
+  if (!ogFontPromise) {
+    ogFontPromise = fetch(
       "https://fonts.gstatic.com/s/inter/v18/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuFuYMZhrib2Bg-4.ttf",
       { signal: AbortSignal.timeout(5000) }
-    );
-    if (res.ok) {
-      fontData = await res.arrayBuffer();
-    }
-  } catch {
-    // Font fetch failed — we'll render without custom fonts
+    )
+      .then((res) => (res.ok ? res.arrayBuffer() : null))
+      .catch(() => null)
+      .then((data) => {
+        if (!data) ogFontPromise = null;
+        return data;
+      });
   }
+  return ogFontPromise;
+}
 
+export async function renderOgImage(event: OgEventData) {
+  const fontData = await loadOgFont();
   const formattedDate = formatLongDate(event.eventDate);
   const time = event.eventTime ?? "Time TBA";
 

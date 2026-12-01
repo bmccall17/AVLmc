@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { ExternalLink } from "lucide-react";
 import { ArtistEmbed } from "@/components/ArtistEmbed";
 import { CirclePresence } from "@/components/CirclePresence";
@@ -17,6 +17,7 @@ import {
 import { getPublicEventContext } from "@/lib/board-data";
 import { publicContribution } from "@/lib/community";
 import { getOptionalUserId } from "@/lib/current-user";
+import { isArchivedEvent } from "@/lib/crawl-policy";
 import { normalizeText } from "@/lib/discovery";
 import { listDiscoveryStates } from "@/lib/discovery-memory";
 import { getEventById } from "@/lib/events";
@@ -43,7 +44,7 @@ export async function generateMetadata({ params }: EventPageProps): Promise<Meta
   const { id } = await params;
   const event = await getEventById(id);
 
-  if (!event) {
+  if (!event || isArchivedEvent(event.eventDate)) {
     return { title: "Event Not Found — AVL Music Companion" };
   }
 
@@ -75,6 +76,12 @@ export default async function EventPage({ params }: EventPageProps) {
 
   if (!event) {
     notFound();
+  }
+
+  // Past shows redirect home before any render work (lib/crawl-policy.ts): crawlers kept
+  // re-walking thousands of old ids, each a full dynamic render. 308 so they drop the URL.
+  if (isArchivedEvent(event.eventDate)) {
+    permanentRedirect("/");
   }
 
   const userId = await getOptionalUserId();
