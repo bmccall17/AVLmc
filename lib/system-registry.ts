@@ -1155,9 +1155,9 @@ const NODES: RegistryNode[] = [
     id: "ui-homepage",
     kind: "surface",
     layer: "experience",
-    label: "Homepage",
-    description: "The public landing page that renders the ranked event board.",
-    sourceOfTruth: "app/page.tsx",
+    label: "Homepage Board",
+    description: "The full ranked event board at /board; known listeners and shared filter links reach it from / too.",
+    sourceOfTruth: "app/board/page.tsx",
     access: "public",
     ownership: "automated",
     implementationNotes: [
@@ -1165,6 +1165,23 @@ const NODES: RegistryNode[] = [
         kind: "note",
         detail:
           "Server component that resolves the anonymous session cookie and renders the ranked board; fully usable without an account.",
+      },
+    ],
+  },
+  {
+    id: "ui-front-door",
+    kind: "surface",
+    layer: "experience",
+    label: "Front Door",
+    description: "Static landing page at / with three upcoming shows and a way into the full board.",
+    sourceOfTruth: "app/page.tsx",
+    access: "public",
+    ownership: "automated",
+    implementationNotes: [
+      {
+        kind: "note",
+        detail:
+          "CDN-served and rebuilt at most hourly (or when the `events` tag is revalidated), so anonymous and crawler hits on / run no function. next.config.mjs rewrites / to /board for requests with a session cookie or board query params. Never read cookies, headers, or searchParams here: that would make it dynamic again.",
       },
     ],
   },

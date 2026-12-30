@@ -32,7 +32,7 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
         {failure ? <p className="form-message error">{failure.message}</p> : null}
         <SignInChooser callbackUrl={callbackUrl} source="signin-page" />
         <p className="signin-chooser-footnote">
-          Just browsing? <Link href="/">The board works without an account</Link> — sign-in only
+          Just browsing? <Link href="/board" prefetch={false}>The board works without an account</Link> — sign-in only
           adds persistence and taste-fed picks.
         </p>
       </section>

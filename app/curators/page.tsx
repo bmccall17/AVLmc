@@ -26,7 +26,7 @@ export default async function CuratorsDirectoryPage() {
 
   return (
     <main className="shell curators-directory-shell">
-      <Link className="back-link" href="/">
+      <Link className="back-link" href="/board" prefetch={false}>
         Back to all shows
       </Link>
 

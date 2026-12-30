@@ -29,9 +29,10 @@ export function isArchivedEvent(
   return todayUtc - eventDayUtc > graceDays * DAY_MS;
 }
 
-/** Paths no crawler needs: per-user, admin, API, auth, internal tools, and the image optimizer. */
+/** Paths no crawler needs: the full board (`/` is its static front door), per-user, admin, API, auth, internal tools, and the image optimizer. */
 export const CRAWL_DISALLOWED_PATHS = [
   "/api/",
+  "/board",
   "/admin",
   "/auth/",
   "/sandbox",

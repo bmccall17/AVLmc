@@ -31,7 +31,7 @@ test("robots: public pages open, private/API paths closed, AI trainers opted out
   const [all, ai] = buildRobotsRules();
   assert.equal(all.userAgent, "*");
   assert.equal(all.allow, "/");
-  for (const path of ["/api/", "/admin", "/_next/image"]) {
+  for (const path of ["/api/", "/board", "/admin", "/_next/image"]) {
     assert.ok(CRAWL_DISALLOWED_PATHS.includes(path), path);
   }
   assert.ok(!CRAWL_DISALLOWED_PATHS.some((p) => "/event/abc".startsWith(p)));

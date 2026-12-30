@@ -28,7 +28,7 @@ export default function Error({
         <button className="primary-action" onClick={() => reset()} type="button">
           Try again
         </button>
-        <Link className="back-link" href="/">
+        <Link className="back-link" href="/board" prefetch={false}>
           Back to all shows
         </Link>
       </div>

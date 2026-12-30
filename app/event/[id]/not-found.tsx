@@ -13,7 +13,7 @@ export default function EventNotFound() {
         It may have already happened, or the link may be out of date.
       </p>
       <div className="not-found-actions">
-        <Link className="primary-action" href="/" prefetch={false}>
+        <Link className="primary-action" href="/board" prefetch={false}>
           See upcoming shows
         </Link>
       </div>

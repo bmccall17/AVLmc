@@ -894,7 +894,7 @@ export function EventBoard({
     }
     // Pre-redirect chooser (PRD 43): the keep-intent callback rides through whichever door the
     // listener picks, so the original going/fire lands after sign-in exactly as before.
-    const callbackUrl = `/?${KEEP_INTENT_PARAM}=${signInNudge.action}:${signInNudge.event.id}`;
+    const callbackUrl = `/board?${KEEP_INTENT_PARAM}=${signInNudge.action}:${signInNudge.event.id}`;
     openChooser({
       callbackUrl,
       source: "event-board-nudge",

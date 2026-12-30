@@ -782,12 +782,12 @@ Cached top tracks for a matched artist (PRD 46), powering the board hover-play p
 
 _What listeners see._
 
-#### Homepage  `ui-homepage`
+#### Homepage Board  `ui-homepage`
 
-The public landing page that renders the ranked event board.
+The full ranked event board at /board; known listeners and shared filter links reach it from / too.
 
 - **Kind:** Surface
-- **Source of truth:** `app/page.tsx`
+- **Source of truth:** `app/board/page.tsx`
 - **Access:** public
 - **Ownership:** automated
 - **Implementation notes:**
@@ -797,6 +797,17 @@ The public landing page that renders the ranked event board.
 - **Fed by / required by:**
   - ← Event Board (flowsTo) — renders into
   - ← Umami Analytics (dependsOn) — tracks usage
+
+#### Front Door  `ui-front-door`
+
+Static landing page at / with three upcoming shows and a way into the full board.
+
+- **Kind:** Surface
+- **Source of truth:** `app/page.tsx`
+- **Access:** public
+- **Ownership:** automated
+- **Implementation notes:**
+  - _Note:_ CDN-served and rebuilt at most hourly (or when the `events` tag is revalidated), so anonymous and crawler hits on / run no function. next.config.mjs rewrites / to /board for requests with a session cookie or board query params. Never read cookies, headers, or searchParams here: that would make it dynamic again.
 
 #### Event Board  `ui-eventboard`
 
@@ -809,7 +820,7 @@ Card grid of events with shareable URL-backed filters, custom date ranges, react
 - **Implementation notes:**
   - _Note:_ Filters are URL-backed (deep-linkable); the client re-scores instantly on a local preference/signal change via LISTENER_PREFERENCE_CHANGE_EVENT without a page reload.
 - **Flows to / depends on:**
-  - → Homepage (flowsTo) — renders into
+  - → Homepage Board (flowsTo) — renders into
   - → Discovery Action API (flowsTo) — interaction events
   - → Saved Items API (flowsTo) — save events/venues/artists
   - → Listener Profile (flowsTo) — sign-in entry
@@ -836,7 +847,7 @@ Per-event page with full context, community panel, and share metadata.
   - → Community Panel (flowsTo) — embeds
   - → Saved Items API (flowsTo) — save from detail
 - **Fed by / required by:**
-  - ← Homepage (flowsTo) — navigates to
+  - ← Homepage Board (flowsTo) — navigates to
   - ← events (flowsTo) — event by id
   - ← event_shared_songs (flowsTo) — shared listening
   - ← event_artist_matches (flowsTo) — artist embed
@@ -1356,7 +1367,7 @@ Privacy-friendly web analytics. The tracking script runs on public pages; traffi
   - _Runtime gotcha:_ The tracking script renders only when NEXT_PUBLIC_UMAMI_WEBSITE_ID is set; the admin read-back uses the server-only UMAMI_API_KEY (never client-exposed) and degrades to 'not configured' when absent.
 - **Flows to / depends on:**
   - → Admin Portal (flowsTo) — stats read back
-  - → Homepage (dependsOn) — tracks usage
+  - → Homepage Board (dependsOn) — tracks usage
 
 #### Admin Data Loader  `svc-admin-data`
 
@@ -1438,8 +1449,8 @@ Curated Spotify playlist featured in the navigation — the first ecosystem part
 | events | → | Discovery Scoring | flowsTo | candidate events |
 | Discovery Scoring | → | Event Board | flowsTo | ranked order |
 | events | → | Event Board | flowsTo | event rows |
-| Event Board | → | Homepage | flowsTo | renders into |
-| Homepage | → | Event Detail | flowsTo | navigates to |
+| Event Board | → | Homepage Board | flowsTo | renders into |
+| Homepage Board | → | Event Detail | flowsTo | navigates to |
 | events | → | Event Detail | flowsTo | event by id |
 | Discovery Scoring | → | Signal Memory | dependsOn | reads signals |
 | Signal Memory | → | event_interaction_events | flowsTo | append log |
@@ -1534,7 +1545,7 @@ Curated Spotify playlist featured in the navigation — the first ecosystem part
 | Hero Image Backfill (manual) | → | Vercel Blob | flowsTo | re-ingest images |
 | Hero Image Backfill (manual) | → | system_job_runs | flowsTo | records outcome |
 | Umami Analytics | → | Admin Portal | flowsTo | stats read back |
-| Umami Analytics | → | Homepage | dependsOn | tracks usage |
+| Umami Analytics | → | Homepage Board | dependsOn | tracks usage |
 | Admin Data Loader | → | events | dependsOn | reads counts |
 | Admin Data Loader | → | contributions | dependsOn | reads counts |
 | Admin Data Loader | → | music_connections | dependsOn | reads counts |
@@ -1546,4 +1557,4 @@ Curated Spotify playlist featured in the navigation — the first ecosystem part
 
 ---
 
-_85 nodes, 114 edges. Regenerate with `npm run generate:system-map` after editing `lib/system-registry.ts`._
+_86 nodes, 114 edges. Regenerate with `npm run generate:system-map` after editing `lib/system-registry.ts`._

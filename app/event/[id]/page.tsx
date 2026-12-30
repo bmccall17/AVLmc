@@ -133,7 +133,7 @@ export default async function EventPage({ params }: EventPageProps) {
 
   return (
     <main className="shell detail-shell">
-      <Link className="back-link" href="/">
+      <Link className="back-link" href="/board" prefetch={false}>
         Back to all shows
       </Link>
 

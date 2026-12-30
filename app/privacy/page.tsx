@@ -121,7 +121,7 @@ export default function PrivacyPage() {
         </p>
 
         <p className="privacy-footnote">
-          <Link href="/">Back to the board</Link> ·{" "}
+          <Link href="/board" prefetch={false}>Back to the board</Link> ·{" "}
           <Link href="/spotify-access">Request Spotify access</Link>
         </p>
       </section>

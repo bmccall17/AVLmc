@@ -3,8 +3,30 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+// `/` is a static, CDN-served front door. Listeners we already know (signed in, or carrying the
+// anonymous session cookie the board sets) and shared/auth links with board state skip it: the CDN
+// matches these before running any function.
+const BOARD_COOKIES = [
+  "__Secure-authjs.session-token",
+  "authjs.session-token",
+  "avl_anonymous_session"
+];
+const BOARD_QUERY_PARAMS = [
+  "q", "venue", "tag", "range", "from", "to", "when", "genre", "vibe", "sort",
+  "keepIntent", "spotify"
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  async rewrites() {
+    const toBoard = (condition) => ({ source: "/", has: [condition], destination: "/board" });
+    return {
+      beforeFiles: [
+        ...BOARD_COOKIES.map((key) => toBoard({ type: "cookie", key })),
+        ...BOARD_QUERY_PARAMS.map((key) => toBoard({ type: "query", key }))
+      ]
+    };
+  },
   outputFileTracingRoot: __dirname,
   // The admin design-sandbox route streams this static mock from docs/ at runtime; make sure the
   // file is traced into the serverless bundle.

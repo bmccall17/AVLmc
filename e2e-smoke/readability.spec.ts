@@ -24,7 +24,8 @@ type Route = {
 };
 
 const ROUTES: Route[] = [
-  { path: "/", expectText: /Asheville|shows|board|upcoming/i },
+  { path: "/", expectText: /open the full board/i },
+  { path: "/board", expectText: /Asheville|shows|board|upcoming/i },
   { path: "/curators", expectText: /curator/i },
   { path: "/curators/apply", expectText: /curator/i },
   { path: "/curators/recommend", expectText: /curator|recommend/i },

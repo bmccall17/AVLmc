@@ -180,7 +180,7 @@ test("the event read path routes through the tagged cache", () => {
   assert.ok(events.includes("createEventReadCache"), "lib/events.ts must wire the read cache");
   assert.ok(events.includes("unstable_cache"), "lib/events.ts must inject unstable_cache");
 
-  const board = readFileSync(join("app", "page.tsx"), "utf8");
+  const board = readFileSync(join("app", "board", "page.tsx"), "utf8");
   assert.ok(board.includes("getPublicBoardSignals"), "board must read cached public signals");
 
   const detail = readFileSync(join("app", "event", "[id]", "page.tsx"), "utf8");

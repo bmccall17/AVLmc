@@ -56,7 +56,7 @@ export default async function SavedPage() {
 
   return (
     <main className="shell saved-shell">
-      <Link className="back-link" href="/">
+      <Link className="back-link" href="/board" prefetch={false}>
         Back to all shows
       </Link>
 

@@ -38,7 +38,7 @@ export async function MusicAccountPanel({ spotifyLimitedBetaNotice = false }: Mu
           <p className="form-message notice">{SPOTIFY_LIMITED_BETA_MESSAGE}</p>
         ) : features.spotify ? (
           <SpotifyGateButton
-            callbackUrl="/#personalized-discovery"
+            callbackUrl="/board#personalized-discovery"
             source="music-account-panel"
           >
             Connect Spotify
@@ -92,7 +92,7 @@ export async function MusicAccountPanel({ spotifyLimitedBetaNotice = false }: Mu
           <MusicConnectionActions tasteOptedOut={spotifyTastePaused} />
         ) : features.spotify ? (
           <SpotifyGateButton
-            callbackUrl="/#personalized-discovery"
+            callbackUrl="/board#personalized-discovery"
             source="music-account-panel"
           >
             Connect Spotify

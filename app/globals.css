@@ -9649,3 +9649,37 @@ button.card-lab-audius-listen:hover {
   border-color: rgba(248, 113, 113, 0.5);
   color: #fca5a5;
 }
+
+/* ==================================================================
+   Front door (`/`) — static landing page; cards reuse the board look.
+   ================================================================== */
+.front-door-hero {
+  margin: 48px 0 56px;
+}
+.front-door-hero h1 {
+  font-size: clamp(2.8rem, 7vw, 5.6rem);
+}
+.front-door-hero .primary-action {
+  align-items: center;
+  border-radius: 8px;
+  display: inline-flex;
+  font-weight: 800;
+  margin-top: 10px;
+  text-decoration: none;
+}
+.front-door-heading {
+  color: #fafafa;
+  font-size: 1.25rem;
+  margin: 0 0 16px;
+}
+.front-door-card {
+  display: block;
+  text-decoration: none;
+}
+.front-door-art {
+  height: 100%;
+  inset: 0;
+  object-fit: cover;
+  position: absolute;
+  width: 100%;
+}

@@ -57,7 +57,7 @@ export default async function NotFound() {
           (optional), and the dials you set — never a black box. You can see the math and tune every
           weight from your listener profile.
         </p>
-        <Link className="ghost-control" href="/#personalized-discovery">
+        <Link className="ghost-control" href="/board#personalized-discovery" prefetch={false}>
           Open my board &amp; tune it →
         </Link>
       </section>
@@ -65,7 +65,7 @@ export default async function NotFound() {
       <FeedbackForm />
 
       <div className="not-found-actions">
-        <Link className="primary-action" href="/">
+        <Link className="primary-action" href="/board" prefetch={false}>
           Back to the board
         </Link>
         <Link className="ghost-control" href="/curators">
