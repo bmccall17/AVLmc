@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, FocusEvent, KeyboardEvent, MouseEvent, PointerEvent, ReactNode } from "react";
 import { Bell, CalendarCheck, Check, ChevronDown, ChevronRight, ExternalLink, Flame, Headphones, Search, Share2, SlidersHorizontal, Star, UserPlus, X } from "lucide-react";
 import { useSignInChooser } from "@/components/SignInChooser";
@@ -9,6 +9,7 @@ import { SaveButton } from "@/components/SaveButton";
 import { AdminSignalReveal } from "@/components/AdminSignalReveal";
 import { SharedSongsCard, type SharedSongSummary } from "@/components/SharedSongsCard";
 import { circleBadgeCount, type CircleEventActivity } from "@/lib/social-activity-core";
+import { INITIAL_BOARD_CARDS } from "@/lib/board-payload";
 import type { CuratedBy } from "@/lib/curators-core";
 import { resolveGenres, type CanonicalGenre } from "@/lib/genre-taxonomy";
 import { SHARED_SONGS_REFRESH_EVENT } from "@/lib/shared-songs-core";
@@ -49,6 +50,7 @@ type EventBoardProps = {
   curatedByEvent?: Record<string, CuratedBy[] | undefined>;
   followedCuratorPicksByEvent?: Record<string, CuratedBy[] | undefined>;
   counts: Record<string, CommunityCounts | undefined>;
+  /** Scores for the server-rendered cards only; every event is re-scored on mount. */
   discoveryScores: DiscoveryScoresByEvent;
   events: EventRecord[];
   hasTasteProfile: boolean;
@@ -309,6 +311,10 @@ export function EventBoard({
   const [urlStateReady, setUrlStateReady] = useState(false);
   const [eventCounts, setEventCounts] = useState(counts);
   const [eventScores, setEventScores] = useState(discoveryScores);
+  // The server renders only the first cards (lib/board-payload.ts) and empty, same-size boxes for
+  // the rest, so the browser can restore scroll on back/reload. The rest fill in before paint.
+  const [showAllCards, setShowAllCards] = useState(false);
+  useLayoutEffect(() => setShowAllCards(true), []);
   const [listenerPreferences, setListenerPreferences] = useState(() =>
     normalizeListenerPreferences(initialListenerPreferences)
   );
@@ -1322,7 +1328,13 @@ export function EventBoard({
         <section className="sandbox-layout" aria-label="More music events">
           {displayedEvents
             .slice(FIRST_ROW_COUNT)
-            .map((event, index) => renderEventCard(event, index + FIRST_ROW_COUNT))}
+            .map((event, index) =>
+              showAllCards || index + FIRST_ROW_COUNT < INITIAL_BOARD_CARDS ? (
+                renderEventCard(event, index + FIRST_ROW_COUNT)
+              ) : (
+                <div aria-hidden="true" className="sandbox-event-card" key={event.id} />
+              )
+            )}
         </section>
       ) : null}
 

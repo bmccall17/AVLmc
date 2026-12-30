@@ -12,6 +12,7 @@ import {
 } from "@/lib/anonymous-session";
 import { getAuthFeatureFlags } from "@/lib/auth-flags";
 import { getPublicBoardSignals } from "@/lib/board-data";
+import { pickInitialScores } from "@/lib/board-payload";
 import { scoreDiscoveryEvents, type DiscoveryScore } from "@/lib/discovery";
 import {
   listDiscoveryPreferenceSignals,
@@ -175,7 +176,11 @@ export default async function BoardPage({ searchParams }: BoardPageProps) {
       ) : (
         <EventBoard
           counts={counts}
-          discoveryScores={discoveryScores}
+          discoveryScores={pickInitialScores(
+            visibleEvents,
+            discoveryScores,
+            hasTasteProfile ? "bestMatchScore" : "bestBetsScore"
+          )}
           events={events}
           hasTasteProfile={hasTasteProfile}
           initialDiscoveryStates={discoveryStates}
