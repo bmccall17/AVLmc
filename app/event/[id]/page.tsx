@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { notFound, permanentRedirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { ExternalLink } from "lucide-react";
 import { ArtistEmbed } from "@/components/ArtistEmbed";
 import { CirclePresence } from "@/components/CirclePresence";
@@ -78,10 +78,11 @@ export default async function EventPage({ params }: EventPageProps) {
     notFound();
   }
 
-  // Past shows redirect home before any render work (lib/crawl-policy.ts): crawlers kept
-  // re-walking thousands of old ids, each a full dynamic render. 308 so they drop the URL.
+  // Past shows 404 into the lightweight ./not-found before any render work (lib/crawl-policy.ts):
+  // crawlers kept re-walking thousands of old ids, each a full dynamic render. Never redirect
+  // these to `/` — the board is the heaviest page in the app, so a followed redirect costs more.
   if (isArchivedEvent(event.eventDate)) {
-    permanentRedirect("/");
+    notFound();
   }
 
   const userId = await getOptionalUserId();

@@ -6,7 +6,7 @@
 // page (2.5k ids in July → 7.1k by December), and there was no robots.txt. Each crawler hit on
 // an old show was a full server render. This module holds the two levers, both pure so they are
 // unit-tested without Next:
-//   1. `isArchivedEvent` — shows more than ARCHIVE_GRACE_DAYS past are redirected home before
+//   1. `isArchivedEvent` — shows more than ARCHIVE_GRACE_DAYS past return a small 404 before
 //      any render work, so the old-id frontier stops costing CPU and crawlers drop those URLs.
 //   2. `buildRobotsRules` — keep search engines on the public board/event pages, keep every
 //      crawler off API/admin/auth/sandbox/image-proxy paths, and opt out of AI-training crawlers.

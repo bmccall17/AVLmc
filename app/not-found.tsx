@@ -1,8 +1,19 @@
+import { unstable_cache } from "next/cache";
 import Link from "next/link";
 import { FeedbackForm } from "@/components/FeedbackForm";
+import { EVENTS_CACHE_TAG } from "@/lib/event-read-cache";
 import { getUpcomingEvents, type EventRecord } from "@/lib/events";
 
 export const dynamic = "force-dynamic";
+
+// Next renders the root not-found into the payload of every route, not just 404s, so this list is
+// computed on every page view. Deduping the whole window each time costs ~50ms of CPU; cache the
+// soonest few and apply the time filters per request.
+const readSoonestShows = unstable_cache(
+  async () => (await getUpcomingEvents()).slice(0, 40),
+  ["not-found-soonest-shows"],
+  { revalidate: 3600, tags: [EVENTS_CACHE_TAG] }
+);
 
 /**
  * The detour, not the dead end (global 404). A broken link is a missed connection, not a failure —
@@ -68,8 +79,11 @@ export default async function NotFound() {
 /** Up to three shows: prefer the next 24 hours, otherwise the soonest upcoming. Never throws. */
 async function pickShows(): Promise<EventRecord[]> {
   try {
-    const events = await getUpcomingEvents();
-    const cutoff = Date.now() + 24 * 60 * 60 * 1000;
+    const now = Date.now();
+    const events = (await readSoonestShows()).filter(
+      (event) => !event.startsAt || new Date(event.startsAt).getTime() >= now
+    );
+    const cutoff = now + 24 * 60 * 60 * 1000;
     const soon = events.filter(
       (event) => event.startsAt && new Date(event.startsAt).getTime() <= cutoff
     );
