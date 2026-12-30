@@ -3,7 +3,8 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 // @ts-expect-error -- plain JS config, no declarations
 import nextConfig from "../next.config.mjs";
-import { pickVisibleShows, type FrontDoorShow } from "../lib/front-door";
+import type { DiscoveryScoresByEvent } from "../lib/discovery";
+import { pickVisibleShows, rankBestBets, type FrontDoorShow } from "../lib/front-door";
 
 const show = (id: string, startsAt: string | null) => ({ id, startsAt }) as FrontDoorShow;
 const shows = [
@@ -17,6 +18,20 @@ test("static render shows the first three; the browser swaps out started shows",
   assert.deepEqual(pickVisibleShows(shows, null).map((s) => s.id), ["a", "b", "c"]);
   const now = Date.parse("2027-01-01T21:00:00Z");
   assert.deepEqual(pickVisibleShows(shows, now).map((s) => s.id), ["b", "c", "d"]);
+});
+
+test("best bets: this week by score, ties stay soonest-first, later shows only fill in", () => {
+  const events = [
+    { id: "mon", eventDate: "2027-01-04", startsAt: "2027-01-04T23:00:00Z" },
+    { id: "tue", eventDate: "2027-01-05", startsAt: "2027-01-05T23:00:00Z" },
+    { id: "tba", eventDate: "2027-01-06", startsAt: null },
+    { id: "later", eventDate: "2027-01-20", startsAt: "2027-01-20T23:00:00Z" },
+  ];
+  const scores = {
+    mon: { bestBetsScore: 5 }, tue: { bestBetsScore: 9 }, tba: { bestBetsScore: 5 }, later: { bestBetsScore: 99 },
+  } as unknown as DiscoveryScoresByEvent;
+  const ranked = rankBestBets(events, scores, Date.parse("2027-01-04T12:00:00Z"));
+  assert.deepEqual(ranked.map((e) => e.id), ["tue", "mon", "tba", "later"]);
 });
 
 test("the front door stays static", () => {

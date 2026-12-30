@@ -1173,7 +1173,7 @@ const NODES: RegistryNode[] = [
     kind: "surface",
     layer: "experience",
     label: "Front Door",
-    description: "Static landing page at / with three upcoming shows and a way into the full board.",
+    description: "Static landing page at / with this week's top three best bets and a way into the full board.",
     sourceOfTruth: "app/page.tsx",
     access: "public",
     ownership: "automated",
@@ -1181,7 +1181,7 @@ const NODES: RegistryNode[] = [
       {
         kind: "note",
         detail:
-          "CDN-served and rebuilt at most hourly (or when the `events` tag is revalidated), so anonymous and crawler hits on / run no function. next.config.mjs rewrites / to /board for requests with a session cookie or board query params. Never read cookies, headers, or searchParams here: that would make it dynamic again.",
+          "CDN-served and rebuilt at most hourly (or when the `events` / `event-signals` tags are revalidated), so anonymous and crawler hits on / run no function. next.config.mjs rewrites / to /board for requests with a session cookie or board query params. Never read cookies, headers, or searchParams here: that would make it dynamic again.",
       },
     ],
   },

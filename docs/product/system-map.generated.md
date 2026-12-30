@@ -800,14 +800,14 @@ The full ranked event board at /board; known listeners and shared filter links r
 
 #### Front Door  `ui-front-door`
 
-Static landing page at / with three upcoming shows and a way into the full board.
+Static landing page at / with this week's top three best bets and a way into the full board.
 
 - **Kind:** Surface
 - **Source of truth:** `app/page.tsx`
 - **Access:** public
 - **Ownership:** automated
 - **Implementation notes:**
-  - _Note:_ CDN-served and rebuilt at most hourly (or when the `events` tag is revalidated), so anonymous and crawler hits on / run no function. next.config.mjs rewrites / to /board for requests with a session cookie or board query params. Never read cookies, headers, or searchParams here: that would make it dynamic again.
+  - _Note:_ CDN-served and rebuilt at most hourly (or when the `events` / `event-signals` tags are revalidated), so anonymous and crawler hits on / run no function. next.config.mjs rewrites / to /board for requests with a session cookie or board query params. Never read cookies, headers, or searchParams here: that would make it dynamic again.
 
 #### Event Board  `ui-eventboard`
 

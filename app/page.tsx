@@ -1,12 +1,20 @@
 import Image from "next/image";
 import Link from "next/link";
 import { FrontDoorShows } from "@/components/FrontDoorShows";
+import { getPublicBoardSignals } from "@/lib/board-data";
+import { scoreDiscoveryEvents } from "@/lib/discovery";
 import { getUpcomingEvents } from "@/lib/events";
-import { FRONT_DOOR_CANDIDATES, toFrontDoorShow, type FrontDoorShow } from "@/lib/front-door";
+import {
+  FRONT_DOOR_CANDIDATES,
+  rankBestBets,
+  toFrontDoorShow,
+  type FrontDoorShow,
+} from "@/lib/front-door";
+import { DEFAULT_LISTENER_DISCOVERY_PREFERENCES } from "@/lib/listener-preferences";
 
 // Static on purpose: the CDN serves this without running a function, so crawlers and drive-by hits
 // cost nothing. Do not read cookies, headers, or searchParams here. Rebuilt at most hourly, and
-// when the AVLgo sync revalidates the `events` tag. The full board lives at /board.
+// when the AVLgo sync or a community write revalidates the cached reads it uses. The full board lives at /board.
 export const revalidate = 3600;
 
 export default async function FrontDoorPage() {
@@ -41,7 +49,7 @@ export default async function FrontDoorPage() {
       {shows.length > 0 ? (
         <section aria-labelledby="front-door-shows">
           <h2 className="front-door-heading" id="front-door-shows">
-            Coming up
+            Best bets this week
           </h2>
           <FrontDoorShows shows={shows} />
         </section>
@@ -52,7 +60,19 @@ export default async function FrontDoorPage() {
 
 async function loadShows(): Promise<FrontDoorShow[]> {
   try {
-    return (await getUpcomingEvents()).slice(0, FRONT_DOOR_CANDIDATES).map(toFrontDoorShow);
+    const now = new Date();
+    const events = await getUpcomingEvents(now);
+    const { counts } = await getPublicBoardSignals(events.map((event) => event.id));
+    // Same scoring an anonymous listener gets on the board's default "Best bets" sort.
+    const scores = scoreDiscoveryEvents({
+      counts,
+      events,
+      listenerPreferences: DEFAULT_LISTENER_DISCOVERY_PREFERENCES,
+      now,
+    });
+    return rankBestBets(events, scores, now.getTime())
+      .slice(0, FRONT_DOOR_CANDIDATES)
+      .map(toFrontDoorShow);
   } catch (error) {
     // A database blip must not fail a deploy. At runtime, rethrow so the CDN keeps the last good page.
     if (process.env.NEXT_PHASE === "phase-production-build") {

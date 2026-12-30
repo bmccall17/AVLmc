@@ -1,3 +1,4 @@
+import type { DiscoveryScoresByEvent } from "@/lib/discovery";
 import type { EventRecord } from "@/lib/events";
 
 /** Shows on screen, and how many the static page carries so started ones can be swapped out. */
@@ -13,6 +14,25 @@ export type FrontDoorShow = Pick<
 export function toFrontDoorShow(event: EventRecord): FrontDoorShow {
   const { id, eventTitle, venueName, eventDate, eventTime, startsAt, imageUrl } = event;
   return { id, eventTitle, venueName, eventDate, eventTime, startsAt, imageUrl };
+}
+
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+/**
+ * The board's "Best bets" order (score, then soonest), limited to the next seven days. Later shows
+ * follow only as filler, so a quiet week still fills the row. `events` arrive soonest-first.
+ */
+export function rankBestBets<E extends Pick<EventRecord, "id" | "eventDate" | "startsAt">>(
+  events: E[],
+  scores: DiscoveryScoresByEvent,
+  now: number
+): E[] {
+  const score = (event: E) => scores[event.id]?.bestBetsScore ?? 0;
+  const isThisWeek = (event: E) =>
+    new Date(event.startsAt ?? `${event.eventDate}T00:00:00Z`).getTime() <= now + WEEK_MS;
+  return [...events].sort(
+    (a, b) => Number(isThisWeek(b)) - Number(isThisWeek(a)) || score(b) - score(a)
+  );
 }
 
 /** The first few shows that have not started. `now` is null for the shared static render. */
